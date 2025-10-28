@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CheckSync - Sistema de Checklist</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div class="container login-container" id="login-screen">
+        <header>
+            <h1>FlowCheck</h1>
+            <p>Sistema de Checklist Inteligente</p>
+        </header>
+        
+        <div class="card">
+            <div class="tab-container">
+                <div class="tabs">
+                    <div class="tab active" data-tab="login">Login</div>
+                    <div class="tab" data-tab="register">Criar Conta</div>
+                </div>
+                
+                <div class="tab-content">
+                    <!-- Formulário de Login -->
+                    <div id="login-tab">
+                        <form id="login-form">
+                            <div class="form-group">
+                                <label for="login-username">Usuário:</label>
+                                <input type="text" id="login-username" name="username" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="login-password">Senha:</label>
+                                <input type="password" id="login-password" name="password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('login-password')">
+                                    Mostrar
+                                </button>
+                            </div>
+                            
+                            <button type="submit" class="btn" style="width: 100%;">Entrar no Sistema</button>
+                        </form>
+                        
+                        <div class="login-error" id="login-error">
+                            Usuário ou senha incorretos. Tente novamente.
+                        </div>
+                    </div>
+                    
+                    <!-- Formulário de Cadastro -->
+                    <div id="register-tab" style="display: none;">
+                        <form id="register-form">
+                            <div class="form-group">
+                                <label for="register-username">Usuário:</label>
+                                <input type="text" id="register-username" name="username" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="register-password">Senha:</label>
+                                <input type="password" id="register-password" name="password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('register-password')">
+                                    Mostrar
+                                </button>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="register-name">Nome Completo:</label>
+                                <input type="text" id="register-name" name="name" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="register-role">Tipo de Usuário:</label>
+                                <select id="register-role" name="role" required>
+                                    <option value="">Selecione o tipo</option>
+                                    <option value="operador">Operador</option>
+                                    <option value="lider">Líder</option>
+                                    <option value="gerencia">Gerência</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="register-code">Código de Autorização:</label>
+                                <input type="password" id="register-code" name="code" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('register-code')">
+                                    Mostrar
+                                </button>
+                                <small style="color: #7f8c8d; display: block; margin-top: 5px;">
+                                    Solicite o código de autorização ao administrador
+                                </small>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success" style="width: 100%;">Criar Conta</button>
+                        </form>
+                        
+                        <div class="login-error" id="register-error" style="display: none;">
+                            Erro no cadastro. Verifique os dados e tente novamente.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #eee;">
+                <h3 style="font-size: 16px; margin-bottom: 15px; text-align: center;">Credenciais para teste:</h3>
+                <div style="display: flex; gap: 15px; flex-direction: column;">
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                        <strong>Administrador</strong><br>
+                        Usuário: admin<br>
+                        Senha: admin123
+                    </div>
+                    <div style="display: flex; gap: 15px;">
+                        <div style="flex: 1; background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                            <strong>Gerência</strong><br>
+                            Usuário: gerencia<br>
+                            Senha: 1234
+                        </div>
+                        <div style="flex: 1; background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                            <strong>Líder</strong><br>
+                            Usuário: lider<br>
+                            Senha: 1234
+                        </div>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 12px; border-radius: 6px;">
+                        <strong>Operador</strong><br>
+                        Usuário: operador<br>
+                        Senha: 1234
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tela do Operador -->
+    <div class="app-container" id="operador-app">
+        <header>
+            <h1>Checklist de Máquina - Operador</h1>
+            <p id="operador-info">Usuário: </p>
+        </header>
+        
+        <div class="card">
+            <div class="user-info">
+                <h2 id="operador-welcome">Bem-vindo, Operador!</h2>
+                <p>Preencha o checklist da máquina abaixo</p>
+            </div>
+            
+            <form id="checklist-form">
+                <div class="form-group">
+                    <label for="operador">Nome do Operador:</label>
+                    <input type="text" id="operador" name="operador" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="maquina">Máquina:</label>
+                    <select id="maquina" name="maquina" required>
+                        <option value="">Selecione a máquina</option>
+                        <option value="prensa_hidraulica">Prensa Hidráulica</option>
+                        <option value="bambury">Bambury</option>
+                        <option value="caldeira">Caldeira</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="data">Data:</label>
+                    <input type="date" id="data" name="data" required>
+                </div>
+                
+                <div class="form-group">
+                    <h3>Itens de Verificação</h3>
+                    <div class="checklist-itens-container">
+                        <!-- Itens serão carregados dinamicamente -->
+                    </div>
+                </div>
+                
+                <div class="form-group" id="observacoes-group">
+                    <label for="observacoes">Observações:</label>
+                    <textarea id="observacoes" name="observacoes" placeholder="Descreva qualquer observação relevante..."></textarea>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="button" class="btn" onclick="salvarRascunho()">Salvar Rascunho</button>
+                    <button type="button" class="btn btn-success" onclick="enviarParaAprovacao()">Enviar para Aprovação</button>
+                </div>
+            </form>
+            
+            <div id="rascunhos-operador" class="hidden">
+                <h3>Rascunhos Salvos</h3>
+                <div id="lista-rascunhos"></div>
+            </div>
+            
+            <button class="btn btn-logout" style="width: 100%;" onclick="logout()">Sair do Sistema</button>
+        </div>
+    </div>
+    
+    <!-- Tela do Líder -->
+    <div class="app-container" id="lider-app">
+        <header>
+            <h1>Aprovação de Checklist - Líder</h1>
+            <p id="lider-info">Usuário: </p>
+        </header>
+        
+        <div class="card">
+            <div class="user-info">
+                <h2 id="lider-welcome">Bem-vindo, Líder!</h2>
+                <p>Aprove ou rejeite os checklists submetidos</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="lider">Nome do Líder:</label>
+                <input type="text" id="lider" name="lider">
+            </div>
+            
+            <div id="checklists-pendentes">
+                <h3>Checklists Pendentes de Aprovação</h3>
+                <div id="lista-pendentes"></div>
+            </div>
+            
+            <div id="detalhes-checklist" class="hidden">
+                <h3>Detalhes do Checklist</h3>
+                <div id="detalhes-conteudo"></div>
+                
+                <div class="form-group">
+                    <label for="comentario-lider">Comentário do Líder:</label>
+                    <textarea id="comentario-lider" name="comentario-lider" placeholder="Digite seu comentário..."></textarea>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="button" class="btn btn-success" onclick="aprovarChecklist()">Aprovar</button>
+                    <button type="button" class="btn btn-danger" onclick="rejeitarChecklist()">Rejeitar</button>
+                    <button type="button" class="btn btn-secondary" onclick="voltarParaLista()">Voltar</button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <h3>Histórico de Aprovações</h3>
+                <div id="historico-aprovacoes"></div>
+            </div>
+            
+            <button class="btn btn-logout" style="width: 100%; margin-top: 25px;" onclick="logout()">Sair do Sistema</button>
+        </div>
+    </div>
+    
+    <!-- Tela da Gerência -->
+    <div class="app-container" id="gerencia-app">
+        <header>
+            <h1>Controle de Checklist - Gerência</h1>
+            <p id="gerencia-info">Usuário: </p>
+        </header>
+        
+        <div class="card">
+            <div class="user-info">
+                <h2 id="gerencia-welcome">Bem-vindo, Gerência!</h2>
+                <p>Visualize estatísticas e acompanhe os resultados</p>
+            </div>
+            
+            <!-- Seção de Estatísticas -->
+            <div class="stats-section">
+                <h3>Estatísticas dos Checklists</h3>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-checklists">0</div>
+                        <div class="stat-label">Total Finalizados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="aprovados-count">0</div>
+                        <div class="stat-label">Aprovados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="rejeitados-count">0</div>
+                        <div class="stat-label">Rejeitados</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="pendentes-count">0</div>
+                        <div class="stat-label">Pendentes</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="gerencia">Nome do Gerente:</label>
+                <input type="text" id="gerencia" name="gerencia" value="Gerência">
+            </div>
+            
+            <div id="checklists-pendentes">
+                <h3>Checklists Pendentes de Aprovação</h3>
+                <div id="lista-pendentes-gerencia"></div>
+            </div>
+            
+            <div id="detalhes-checklist-gerencia" class="hidden">
+                <h3>Detalhes do Checklist</h3>
+                <div id="detalhes-conteudo-gerencia"></div>
+                <button type="button" class="btn btn-secondary" onclick="voltarParaListaGerencia()">Voltar</button>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <h3>Histórico Completo</h3>
+                <div id="historico-gerencia"></div>
+            </div>
+            
+            <button class="btn btn-logout" style="width: 100%; margin-top: 25px;" onclick="logout()">Sair do Sistema</button>
+        </div>
+    </div>
+    
+    <!-- Tela do Administrador -->
+    <div class="app-container" id="admin-app">
+        <header>
+            <h1>Painel de Administração</h1>
+            <p id="admin-info">Usuário: </p>
+        </header>
+        
+        <div class="card">
+            <div class="user-info">
+                <h2 id="admin-welcome">Bem-vindo, Administrador!</h2>
+                <p>Gerencie usuários, templates e configurações do sistema</p>
+            </div>
+            
+            <!-- Painel de Templates -->
+            <div class="admin-panel">
+                <h3>Gerenciamento de Templates de Checklist</h3>
+                
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="showTemplateModal()">Criar Novo Template</button>
+                    <button class="btn" onclick="carregarTemplatesAdmin()">Atualizar Lista</button>
+                </div>
+                
+                <div class="user-list" id="templates-list">
+                    <!-- Lista de templates será preenchida aqui -->
+                </div>
+            </div>
+
+            <!-- Painel de Usuários -->
+            <div class="admin-panel">
+                <h3>Gerenciamento de Usuários</h3>
+                
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="showCreateUserModal()">Criar Novo Usuário</button>
+                    <button class="btn btn-warning" onclick="exportUsers()">Exportar Dados</button>
+                    <button class="btn btn-danger" onclick="resetSystem()">Reiniciar Sistema</button>
+                </div>
+                
+                <div class="user-list" id="users-list">
+                    <!-- Lista de usuários será preenchida aqui -->
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <h3>Estatísticas do Sistema</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="admin-total-users">0</div>
+                        <div class="stat-label">Total Usuários</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="admin-total-checklists">0</div>
+                        <div class="stat-label">Total Checklists</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="admin-pendentes">0</div>
+                        <div class="stat-label">Pendentes</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-logout" style="width: 100%; margin-top: 25px;" onclick="logout()">Sair do Sistema</button>
+        </div>
+    </div>
+
+    <!-- Modal para Criar/Editar Usuário -->
+    <div class="modal" id="user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Criar Novo Usuário</h3>
+                <button class="close-modal" onclick="closeUserModal()">&times;</button>
+            </div>
+            
+            <form id="user-form">
+                <input type="hidden" id="edit-username" name="edit-username">
+                
+                <div class="form-group">
+                    <label for="modal-username">Usuário:</label>
+                    <input type="text" id="modal-username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modal-password">Senha:</label>
+                    <input type="password" id="modal-password" name="password" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('modal-password')">
+                        Mostrar
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modal-name">Nome Completo:</label>
+                    <input type="text" id="modal-name" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modal-role">Tipo de Usuário:</label>
+                    <select id="modal-role" name="role" required>
+                        <option value="">Selecione o tipo</option>
+                        <option value="operador">Operador</option>
+                        <option value="lider">Líder</option>
+                        <option value="gerencia">Gerência</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-success">Salvar Usuário</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeUserModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Templates -->
+    <div class="modal" id="template-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="template-modal-title">Criar Novo Template</h3>
+                <button class="close-modal" onclick="closeTemplateModal()">&times;</button>
+            </div>
+            
+            <form id="template-form">
+                <input type="hidden" id="template-id">
+                
+                <div class="form-group">
+                    <label for="template-nome">Nome do Template:</label>
+                    <input type="text" id="template-nome" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Itens do Checklist:</label>
+                    <div id="template-itens-container">
+                        <!-- Itens serão adicionados aqui -->
+                    </div>
+                    <button type="button" class="btn btn-sm" onclick="addTemplateItem()">Adicionar Item</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="template-observacoes" checked>
+                        Incluir campo de observações
+                    </label>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-success">Salvar Template</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeTemplateModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/operador.js"></script>
+    <script src="js/lider.js"></script>
+    <script src="js/gerencia.js"></script>
+    <script src="js/administrador.js"></script>
+</body>
+</html>
